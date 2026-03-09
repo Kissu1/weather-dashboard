@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Dashboard — Dynamic</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+    }
+
+    nav {
+      background: #2b6cb0;
+      color: #ffffff;
+      padding: 1rem 2rem;
+    }
+    nav h1 { font-size: 1.5rem; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .search-area {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .search-area input {
+      flex: 1;
+      padding: 0.6rem 1rem;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .search-area button {
+      padding: 0.6rem 1.2rem;
+      background: #3182ce;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .search-area button:hover { opacity: 0.85; }
+
+    .spinner {
+      display: none;
+      width: 48px;
+      height: 48px;
+      border: 5px solid #e2e8f0;
+      border-top-color: #3182ce;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 2rem auto;
+    }
+    .spinner.visible { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error {
+      display: none;
+      background: #fff5f5;
+      color: #c53030;
+      border: 1px solid #fed7d7;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .error.visible { display: block; }
+
+    .city-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .city-card {
+      flex: 1 1 200px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .city-list.single-result .city-card {
+      flex: 1 1 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .card-city   { font-size: 1.15rem; font-weight: bold; margin-bottom: 0.3rem; }
+    .card-temp   { font-size: 2.5rem; font-weight: bold; color: #3182ce; margin: 0.4rem 0; }
+    .card-cond   { color: #4a5568; text-transform: capitalize; margin-bottom: 0.75rem; font-size: 0.95rem; }
+
+    .detail-item {
+      display: block;
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 0.3rem 0.6rem;
+      margin: 0.2rem 0;
+      font-size: 0.83rem;
+      color: #4a5568;
+      text-align: left;
+    }
+
+    .card-error {
+      color: #c53030;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .city-card { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <h1>Weather Dashboard</h1>
+  </nav>
+
+  <div class="container">
+
+    <div class="search-area">
+      <input type="text" id="cityInput" placeholder="Enter city name..." />
+      <button onclick="searchWeather()">Search</button>
+    </div>
+
+    <div id="spinner" class="spinner"></div>
+    <div id="error" class="error"></div>
+
+    <div id="city-list" class="city-list"></div>
+
+  </div>
+
+  <script defer>
+    const API_KEY  = '6a887c4467a064a10af1b3afe6bf61d8';
+    const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather';
+
+    const DEFAULT_CITIES = ['Manila', 'Cebu', 'Tacloban', 'Baybay'];
+
+    function show(id) { document.getElementById(id).classList.add('visible'); }
+    function hide(id) { document.getElementById(id).classList.remove('visible'); }
+
+    function formatDate(dt) {
+      return new Date(dt * 1000).toLocaleString('en-US', {
+        weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function buildCard(data) {
+      const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+      return `
+        <div class="city-card">
+          <div class="card-city">${data.name}, ${data.sys.country}</div>
+          <img src="${icon}" alt="${data.weather[0].description}" loading="lazy" width="70" height="70" />
+          <div class="card-temp">${Math.round(data.main.temp)}°C</div>
+          <div class="card-cond">${data.weather[0].description}</div>
+          <span class="detail-item">Humidity: ${data.main.humidity}%</span>
+          <span class="detail-item">Wind: ${data.wind.speed} m/s</span>
+          <span class="detail-item">Date: ${formatDate(data.dt)}</span>
+        </div>`;
+    }
+
+    async function loadDefaults() {
+      const list = document.getElementById('city-list');
+      list.classList.remove('single-result');
+      show('spinner');
+
+      const results = await Promise.allSettled(
+        DEFAULT_CITIES.map(c =>
+          fetch(`${BASE_URL}?q=${encodeURIComponent(c)}&appid=${API_KEY}&units=metric`)
+            .then(r => r.json())
+        )
+      );
+
+      hide('spinner');
+      list.innerHTML = results.map(r =>
+        r.status === 'fulfilled' && r.value.cod === 200
+          ? buildCard(r.value)
+          : `<div class="city-card"><p class="card-error">Failed to load</p></div>`
+      ).join('');
+    }
+
+    async function searchWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) { loadDefaults(); return; }
+
+      hide('error');
+      show('spinner');
+
+      try {
+        const res  = await fetch(`${BASE_URL}?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`);
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.message || 'City not found');
+
+        const list = document.getElementById('city-list');
+        list.classList.add('single-result');
+        list.innerHTML = buildCard(data);
+        hide('spinner');
+
+      } catch (err) {
+        hide('spinner');
+        document.getElementById('error').textContent = err.message;
+        show('error');
+      }
+    }
+
+    document.getElementById('cityInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') searchWeather();
+    });
+
+    loadDefaults();
+  </script>
+
+</body>
+</html>

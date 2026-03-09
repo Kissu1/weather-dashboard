@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Dashboard — Static</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+    }
+
+    nav {
+      background: #2b6cb0;
+      color: #ffffff;
+      padding: 1rem 2rem;
+    }
+    nav h1 { font-size: 1.5rem; }
+
+    .content { padding: 2rem; }
+
+    .card-wrapper {
+      font-size: 0;
+      text-align: center;
+    }
+
+    .card {
+      display: inline-block;
+      vertical-align: top;
+      width: 23%;
+      margin: 1%;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .city {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 0.4rem;
+    }
+
+    .temp {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #3182ce;
+      margin: 0.5rem 0;
+    }
+
+    .condition {
+      font-size: 0.95rem;
+      color: #4a5568;
+      text-transform: capitalize;
+      margin-bottom: 0.75rem;
+    }
+
+    .detail-item {
+      display: block;
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 0.3rem 0.6rem;
+      margin: 0.2rem 0;
+      font-size: 0.82rem;
+      color: #4a5568;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <h1>Weather Dashboard</h1>
+  </nav>
+
+  <div class="content">
+    <div class="card-wrapper">
+
+      <div class="card">
+        <div class="city">Manila, PH</div>
+        <img src="https://openweathermap.org/img/wn/02d@2x.png" alt="Partly cloudy" width="70" height="70" />
+        <div class="temp">31°C</div>
+        <div class="condition">partly cloudy</div>
+        <span class="detail-item">Humidity: 78%</span>
+        <span class="detail-item">Wind: 3.5 m/s</span>
+        <span class="detail-item">Date: March 9, 2026</span>
+      </div>
+
+      <div class="card">
+        <div class="city">Baybay, Leyte PH</div>
+        <img src="https://openweathermap.org/img/wn/01d@2x.png" alt="Clear sky" width="70" height="70" />
+        <div class="temp">33°C</div>
+        <div class="condition">clear sky</div>
+        <span class="detail-item">Humidity: 72%</span>
+        <span class="detail-item">Wind: 2.1 m/s</span>
+        <span class="detail-item">Date: March 9, 2026</span>
+      </div>
+
+      <div class="card">
+        <div class="city">Tacloban, PH</div>
+        <img src="https://openweathermap.org/img/wn/10d@2x.png" alt="Light rain" width="70" height="70" />
+        <div class="temp">29°C</div>
+        <div class="condition">light rain</div>
+        <span class="detail-item">Humidity: 85%</span>
+        <span class="detail-item">Wind: 4.2 m/s</span>
+        <span class="detail-item">Date: March 9, 2026</span>
+      </div>
+
+      <div class="card">
+        <div class="city">Cebu City, PH</div>
+        <img src="https://openweathermap.org/img/wn/03d@2x.png" alt="Scattered clouds" width="70" height="70" />
+        <div class="temp">30°C</div>
+        <div class="condition">scattered clouds</div>
+        <span class="detail-item">Humidity: 80%</span>
+        <span class="detail-item">Wind: 3.0 m/s</span>
+        <span class="detail-item">Date: March 9, 2026</span>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

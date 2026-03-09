@@ -1,66 +1,134 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import SearchBar from '../components/SearchBar';
+import WeatherCard from '../components/WeatherCard';
+import ForecastCard from '../components/ForecastCard';
+import LoadingSpinner from '../components/LoadingSpinner';
+import ErrorMessage from '../components/ErrorMessage';
+import ThemeToggle from '../components/ThemeToggle';
+
+const DEFAULT_CITIES = ['Manila', 'Cebu', 'Tacloban', 'Baybay'];
 
 export default function Home() {
+  const [cities, setCities] = useState([]);      // array of weather objects
+  const [forecast, setForecast] = useState(null); // only for single search result
+  const [isSingle, setIsSingle] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [theme, setTheme] = useState('light');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const loadDefaults = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    setForecast(null);
+    setIsSingle(false);
+
+    const results = await Promise.allSettled(
+      DEFAULT_CITIES.map(c =>
+        fetch(`/api/weather?city=${encodeURIComponent(c)}`).then(r => r.json())
+      )
+    );
+
+    setCities(
+      results
+        .filter(r => r.status === 'fulfilled' && r.value.cod === 200)
+        .map(r => r.value)
+    );
+    setLoading(false);
+  }, []);
+
+  // Load default 4 cities on first render
+  useEffect(() => { loadDefaults(); }, [loadDefaults]);
+
+  const handleSearch = async (city) => {
+    // Blank search → reset to default 4 cities
+    if (!city.trim()) {
+      loadDefaults();
+      return;
+    }
+
+    // Check localStorage cache (valid for 10 minutes)
+    const cacheKey = `weather_${city.toLowerCase()}`;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      const { data, timestamp } = JSON.parse(cached);
+      if (Date.now() - timestamp < 10 * 60 * 1000) {
+        setCities([data.weather]);
+        setForecast(data.forecast);
+        setIsSingle(true);
+        setError('');
+        return;
+      }
+    }
+
+    setLoading(true);
+    setError('');
+
+    try {
+      const [weatherRes, forecastRes] = await Promise.all([
+        fetch(`/api/weather?city=${encodeURIComponent(city)}`),
+        fetch(`/api/forecast?city=${encodeURIComponent(city)}`),
+      ]);
+
+      if (!weatherRes.ok) {
+        const err = await weatherRes.json();
+        throw new Error(err.message || 'City not found');
+      }
+
+      const weatherData = await weatherRes.json();
+      const forecastData = await forecastRes.json();
+
+      setCities([weatherData]);
+      setForecast(forecastData);
+      setIsSingle(true);
+
+      localStorage.setItem(cacheKey, JSON.stringify({
+        data: { weather: weatherData, forecast: forecastData },
+        timestamp: Date.now(),
+      }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <nav className="navbar">
+        <h1>Weather Dashboard</h1>
+        <ThemeToggle theme={theme} onToggle={() => setTheme(t => t === 'light' ? 'dark' : 'light')} />
+      </nav>
+
+      <div className="container">
+        <SearchBar onSearch={handleSearch} />
+
+        {loading && <LoadingSpinner />}
+        {error && <ErrorMessage message={error} />}
+
+        <div className={`city-grid${isSingle ? ' single-result' : ''}`}>
+          {cities.map((w, i) => (
+            <WeatherCard key={i} data={w} />
+          ))}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        {isSingle && forecast && (
+          <div className="forecast-grid">
+            {forecast.list
+              .filter((_, i) => i % 8 === 0)
+              .slice(0, 5)
+              .map((item, i) => (
+                <ForecastCard key={i} data={item} />
+              ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
+
