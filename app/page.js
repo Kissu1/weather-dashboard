@@ -42,17 +42,15 @@ export default function Home() {
     setLoading(false);
   }, []);
 
-  // Load default 4 cities on first render
   useEffect(() => { loadDefaults(); }, [loadDefaults]);
 
   const handleSearch = async (city) => {
-    // Blank search → reset to default 4 cities
     if (!city.trim()) {
       loadDefaults();
       return;
     }
 
-    // Check localStorage cache (valid for 10 minutes)
+    // Check localStorage cache
     const cacheKey = `weather_${city.toLowerCase()}`;
     const cached = localStorage.getItem(cacheKey);
     if (cached) {

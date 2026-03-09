@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 export default function ForecastCard({ data }) {
   const date = new Date(data.dt * 1000).toLocaleDateString('en-US', {
     weekday: 'short',
@@ -9,7 +11,7 @@ export default function ForecastCard({ data }) {
   return (
     <div className="forecast-card">
       <p className="forecast-date">{date}</p>
-      <img src={iconUrl} alt={data.weather[0].description} loading="lazy" width={40} height={40} />
+      <Image src={iconUrl} alt={data.weather[0].description} width={40} height={40} />
       <p className="forecast-temp">{Math.round(data.main.temp)}°C</p>
       <p className="forecast-condition">{data.weather[0].description}</p>
     </div>

@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 export default function WeatherCard({ data }) {
   const iconUrl = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
   const dateTime = new Date(data.dt * 1000).toLocaleString('en-US', {
@@ -8,7 +10,7 @@ export default function WeatherCard({ data }) {
   return (
     <div className="weather-card">
       <h2>{data.name}, {data.sys.country}</h2>
-      <img src={iconUrl} alt={data.weather[0].description} loading="lazy" width={80} height={80} />
+      <Image src={iconUrl} alt={data.weather[0].description} width={80} height={80} priority={false} />
       <p className="temp">{Math.round(data.main.temp)}°C</p>
       <p className="condition">{data.weather[0].description}</p>
       <div className="weather-details">
