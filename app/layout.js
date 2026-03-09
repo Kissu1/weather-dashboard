@@ -2,7 +2,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "Weather Dashboard",
-  description: "Real-time weather dashboard with 5-day forecast",
+  description: "Real-time weather dashboard",
 };
 
 export default function RootLayout({ children }) {
